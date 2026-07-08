@@ -37,6 +37,13 @@ def send_email(user_id: int, ticket_title: str, message: str):
         log.info("email failed for %s: %s", user.email, e)
 
 
+# Backward compatible name (older queued messages)
+@celery.task(name="app.celery_app.tasks.send_email_notification")
+def send_email_notification(user_id: int, ticket_title: str, reply_message: str):
+    return send_email(user_id, ticket_title, reply_message)
+
+
 @celery.task
 def log_reply(reply_id: int, ticket_id: int, agent_email: str, message: str):
     log.info("reply #%s on ticket #%s by %s: %s", reply_id, ticket_id, agent_email, message)
+
